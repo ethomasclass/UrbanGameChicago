@@ -160,3 +160,15 @@ Aspect ratio **16:9**. Save as `art/raw/ui/title`.
 ## Not covered yet
 
 Meter icons, a custom card frame, and the final report's masthead still use built-in styling. Say the word and slots for those get added the same way.
+
+
+## Added for the machine, leisure and Haymarket (Nov 30)
+
+Same style rules as above. Portraits go in `art/raw/portraits/`, icons in `art/raw/icons/`, hero shots in `art/raw/landmarks/`.
+
+- **QUINLAN** (portrait). Mike Quinlan, an Irish precinct captain of 35 in 1875, a made-up character. Bowler hat, clean-shaven with a big mustache, dark coat with a flower in the lapel, holding a small notebook and a pencil. Friendly, knowing smile.
+- **MVL** (portrait). George E. Cole, a Chicago reformer of 50 in 1896, head of the Municipal Voters' League. Grey beard, spectacles, dark frock coat, holding a rolled-up pamphlet. Earnest, stubborn expression.
+- **BEERG** (icon). A German beer garden: long wooden tables under two trees, a small striped bandstand.
+- **THEATER** (icon). A brick vaudeville theater front with a lit marquee of small bulbs.
+- **BALL** (icon). A baseball diamond with a small wooden grandstand behind home plate.
+- **HAYMARKET** (landmark hero, 16:9). Haymarket Square, Chicago, on a rainy night in May 1886: a crowd of workers in caps around a farm wagon used as a speakers' platform, gas lamps, a line of police in helmets approaching from the side. Tense, quiet moment before anything happens. No explosion, no violence shown.

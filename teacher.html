@@ -53,13 +53,17 @@
 </ul>
 </main>
 <script type="module">
-import { ROUNDS, FAMILIES, itemOf } from './js/data.js';
+import { ROUNDS, FAMILIES, DEALS, NEWS, EVIDENCE, CHARACTERS, itemOf } from './js/data.js';
 const box = document.getElementById('script');
 const secs = ROUNDS.reduce((a, r) => a + 30 + 6 * r.build.reduce((s, x) => s + x.n, 0), 0);
 document.getElementById('timing').innerHTML = `Eleven rounds. Building time adds up to about ${Math.round(secs / 60)} minutes at most. With reading and a short discussion after each round, plan on a full period. It also splits well across two days: stop after round 5 (the fire) or round 6.`;
 ROUNDS.forEach((r, k) => {
-  const need = r.build.map(x => `${x.n} ${itemOf(x.k).name.toLowerCase()}${x.n > 1 && !/s$/.test(itemOf(x.k).name) ? 's' : ''}`).join(', ');
+  for (const n of NEWS.filter(n => n.before === k)) box.insertAdjacentHTML('beforeend', `<div class="round"><h3>Before round ${k + 1}: ${n.title} (${n.year})</h3><p class="tag">Read aloud</p><div class="read">${n.text}</div></div>`);
+  const need = r.build.map(x => `${x.n} ${(w => x.n < 2 || /s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's')(itemOf(x.k).name.toLowerCase())}`).join(', ');
   box.insertAdjacentHTML('beforeend', `<div class="round"><h3>Round ${k + 1}: ${r.year}. ${r.name}</h3><p class="tag">Read aloud</p><div class="read">${r.story}<br><br><i>On the street: ${r.scene}</i></div><p class="tag">Students must build</p><p class="note" style="color:#221d18">${need}. Then ${r.arrive.toLocaleString('en-US')} newcomers arrive.${r.fire ? ' <b>The Great Fire starts as soon as building ends.</b>' : ''}${r.epi ? ` <b>${r.epi} strikes at the end of the round.</b>` : ''}${r.econ ? ' <b>Factories run at reduced hours this round.</b>' : ''}</p>${FAMILIES.filter(F => F.start === k).map(F => `<p class="note" style="color:#221d18"><b>${F.name} arrive this round.</b> They move into the first ${itemOf(F.kind).name.toLowerCase()} the student places, and it gets a name tag on the map.</p>`).join('')}<p class="tag">Stop and discuss</p><p class="note" style="color:#221d18">${r.ask}</p></div>`);
+  const D = DEALS[k];
+  if (D) { const w = CHARACTERS[D.who]; box.insertAdjacentHTML('beforeend', `<div class="round"><p class="tag">The machine's offer (before building)</p><div class="read"><b>${w.name}, ${w.role.toLowerCase()}:</b> “${D.pitch}”</div><p class="note">${D.vote ? 'The class votes: keep Powers, or vote him out.' : `Students see: ${D.gives} <b>Hidden cost:</b> one public project on a later round's list is never built (${D.cost.why}).${D.cost.dirty ? ' Health also drops for two rounds.' : ''}${D.cost.fare ? ' Streetcars help happiness less for the rest of the game.' : ''}`} ${D.vote ? D.took.split('. ').slice(1).join('. ') : ''}</p></div>`); }
+  box.insertAdjacentHTML('beforeend', `<p class="note"><b>Evidence card:</b> ${EVIDENCE[k]} Students sort it: the rich, the government, or ordinary people.</p>`);
 });
 </script>
 </body>

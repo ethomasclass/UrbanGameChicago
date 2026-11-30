@@ -4,7 +4,7 @@ import { Sim } from './sim.js';
 import { World } from './world.js';
 import { Sound } from './audio.js';
 import { buildReport } from './report.js';
-import { T, B, GROUPS, ROUNDS, QUOTES, JOBS, FAMILIES, CHARACTERS, ADVICE, SKYLINE, PLACED, howTo, itemOf } from './data.js';
+import { T, B, GROUPS, ROUNDS, QUOTES, JOBS, FAMILIES, CHARACTERS, ADVICE, SKYLINE, PLACED, DEALS, NEWS, EVIDENCE, EVIDENCE_COLS, howTo, itemOf } from './data.js';
 import { portrait, icon, loadArt, ART } from './portraits.js';
 await loadArt();
 
@@ -194,8 +194,11 @@ function showBrief(r) {
   const R = ROUNDS[r], before = r ? ROUNDS[r - 1].year : 0, cam = [world.cam.tx, world.cam.tz, world.cam.td, world.cam.pitch];
   G.phase = 'brief'; $('#hover').hidden = true; world.setEra(R.year, false); updateHud();
   const queue = SKYLINE.filter(L => L.year > before && L.year <= R.year);
+  for (const n of NEWS.filter(n => n.before === r && !sim.done['news' + n.id])) queue.push({ news: n, year: n.year });
+  queue.sort((a, b) => a.year - b.year);
   const next = () => {
     const L = queue.shift();
+    if (L && L.news) { const n = L.news; world.flyToPlace(n.place); sim.news(n); return callout({ id: n.id, title: n.title, text: n.text }, `${n.year} &nbsp; In the news`, next); }
     if (!L) { [world.cam.tx, world.cam.tz, world.cam.td, world.cam.pitch] = cam; return briefCard(r); }
     if (!world.flyToLandmark(L.label)) return next();
     callout(L, `${L.year} &nbsp; Rising across the river`, next);
@@ -206,10 +209,19 @@ function briefCard(r) {
   G.phase = 'brief'; sim.startRound(r); const R = ROUNDS[r]; $('#list').hidden = true; $('#hover').hidden = true;
   remark();
   if (sim.b.includes(T.DEPOT)) { world.runTrain(); snd.whistle(); } snd.paper(); updateHud();
-  const need = R.build.map(x => `<li><b>${x.n}</b>${icon(x.k)} ${itemOf(x.k).name}${x.n > 1 && !/s$/.test(itemOf(x.k).name) ? 's' : ''}</li>`).join('');
+  const need = sim.todo.map(x => `<li><b>${x.n}</b>${icon(x.k)} ${plural(itemOf(x.k).name, x.n)}</li>`).join('');
   const art = ART.rounds.includes(String(R.year)) ? `<img class="banner" src="assets/rounds/${R.year}.jpg" alt="">` : '';
-  const c = card(`${art}<div class="yrs">Round ${r + 1} of ${ROUNDS.length}</div><h2>${R.year}: ${R.name}</h2><p>${R.story}</p><p class="scene"><b>On the street:</b> ${R.scene}</p><h4>You must build</h4><ul class="need">${need}</ul><button class="big">Start building</button>`);
-  c.querySelector('.big').onclick = startBuild;
+  const bill = sim.mach.lastCut.map(x => `<p class="bill"><b>The bill comes due.</b> You took the machine's deal in ${x.year}, and ${x.why}. The money for the ${itemOf(x.k).name.toLowerCase()} never reached your ward, so it is not on this round's list.</p>`).join('');
+  const c = card(`${art}<div class="yrs">Round ${r + 1} of ${ROUNDS.length}</div><h2>${R.year}: ${R.name}</h2><p>${R.story}</p><p class="scene"><b>On the street:</b> ${R.scene}</p>${bill}<h4>You must build</h4><ul class="need">${need}</ul><button class="big">Start building</button>`);
+  c.querySelector('.big').onclick = () => DEALS[r] && !sim.mach.log.some(l => l.r === r) ? showDeal(r) : startBuild();
+}
+const plural = (w, n) => n < 2 || /s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
+// ---------- the machine makes an offer ----------
+function showDeal(r) {
+  const D = DEALS[r], who = CHARACTERS[D.who]; snd.paper();
+  const yes = D.vote ? 'Keep Powers' : 'Take the deal', no = D.vote ? 'Vote him out' : 'Turn him down';
+  const c = card(`<div class="yrs">${ROUNDS[r].year} &nbsp; ${D.vote ? 'Election day' : 'A visitor'}</div><div class="deal"><img src="${portrait(D.who, r)}" alt=""><div><h2>${D.title}</h2><p class="who"><b>${who.name}</b>, ${who.role.toLowerCase()}${who.real ? '' : ' (a made-up character)'}</p></div></div><p class="pitch">“${D.pitch}”</p><p class="gives"><b>${D.vote ? 'Your choice:' : 'What he offers:'}</b> ${D.gives}</p>${D.vote ? '' : '<p class="small">He does not say what it will cost.</p>'}<div class="two"><button class="big" data-v="1">${yes}</button><button class="big ghost" data-v="0">${no}</button></div>`);
+  for (const b of c.querySelectorAll('.two button')) b.onclick = () => { sim.deal(b.dataset.v === '1'); save(); updateHud(); snd.bell(); if (b.dataset.v === '1' && DEALS[r].now && DEALS[r].now.line) toast('One more streetcar line is on your list.'); startBuild(); };
 }
 function startBuild() {
   $('#card').hidden = true; G.phase = 'build'; G.before = snapshot(); G.dtBefore = world.dtN; G.shown = null; drawList(); $('#list').hidden = false;
@@ -230,8 +242,14 @@ function showResult() {
   const fam = (out.family || []).map(f => `<div class="fam"><img src="${portrait(FAMILIES.find(F => F.id === f.id).face, r)}" alt=""><div><h4>${f.name}</h4><p>${f.text}</p></div></div>`).join('');
   world.setCity(built()); const grew = world.dtN - (G.dtBefore || 0); if (grew > 0) out.splice(1, 0, { t: `Across the river, downtown Chicago put up ${grew} new buildings, raised on your ward's lumber, labor, and rents.` });
   const d = (k, label, suf = '') => { const a = G.before[k], b = now[k], df = Math.round(b - a); return `<div>${label}<b>${fmt(b)}${suf}${df ? `<u class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲' : '▼'}${Math.abs(df)}</u>` : ''}</b></div>`; };
-  const c = card(`<div class="yrs">${R.year} &nbsp; What happened</div><h2>${R.name}</h2><ul class="what">${out.map(o => `<li class="${o.bad ? 'bad' : ''}">${o.t}</li>`).join('')}</ul><div class="deltas">${d('pop', 'People')}${d('health', 'Health')}${d('happy', 'Happiness')}${d('work', 'Have work', '%')}</div>${fam}<p class="askq"><b>Talk about it:</b> ${R.ask}</p><button class="big">${last ? 'See your final report' : `Go on to ${ROUNDS[r + 1].year}`}</button>`, true);
-  c.querySelector('.big').onclick = () => { if (last) finish(); else showBrief(r + 1); };
+  // evidence for the unit chart: the round's card, plus one for the machine if a deal was made
+  const ev = [[String(r), EVIDENCE[r]]]; const L = sim.mach.log.find(l => l.r === r); if (L && (L.took || L.vote)) ev.push([r + 'm', L.took ? DEALS[r].took.split('. ')[0] + '.' : DEALS[r].turned.split('. ')[0] + '.']);
+  const evh = ev.map(([key, t]) => `<div class="ev" data-k="${key}"><p>${t}</p><div class="cols">${EVIDENCE_COLS.map((n, q) => `<button data-q="${q}" class="${sim.evid[key] === q ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('');
+  const c = card(`<div class="yrs">${R.year} &nbsp; What happened</div><h2>${R.name}</h2><ul class="what">${out.map(o => `<li class="${o.bad ? 'bad' : ''}">${o.t}</li>`).join('')}</ul><div class="deltas">${d('pop', 'People')}${d('health', 'Health')}${d('happy', 'Happiness')}${d('work', 'Have work', '%')}</div><div class="evbox"><h4>For your evidence chart</h4><p class="small">Who looked out for ordinary people here? Pick one for each.</p>${evh}</div>${fam}<p class="askq"><b>Talk about it:</b> ${R.ask}</p><button class="big">${last ? 'See your final report' : `Go on to ${ROUNDS[r + 1].year}`}</button>`, true);
+  const go = c.querySelector('.big'), goTxt = go.textContent, ready = () => { const ok = ev.every(([k]) => sim.evid[k] != null); go.disabled = !ok; go.textContent = ok ? goTxt : 'Sort the evidence above to go on'; };
+  for (const box of c.querySelectorAll('.ev')) for (const b of box.querySelectorAll('button')) b.onclick = () => { sim.evid[box.dataset.k] = +b.dataset.q; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); save(); ready(); };
+  ready();
+  go.onclick = () => { if (last) finish(); else showBrief(r + 1); };
 }
 
 let last = performance.now(), hudT = 0;

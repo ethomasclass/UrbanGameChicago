@@ -26,6 +26,7 @@ export const T = {
   WORKSHOP: 20, FACTORY: 21, LUMBER: 22, SWEAT: 23, RAIL: 24, ELEV: 25, GAS: 26,
   RUBBLE: 30,
   FIRE: 40, POLICE: 41, SCHOOL: 42, CHURCH: 43, PARK: 44, BATH: 45, HOSP: 46, HULL: 47, DEPOT: 48, BARN: 49, STPAT: 50,
+  BEERG: 51, THEATER: 52, BALL: 53, // leisure
 };
 
 // cap = people it was built to hold. flam = how easily it burns. poll = smoke it makes. r = how far its help reaches.
@@ -49,6 +50,9 @@ export const B = {
   [T.ELEV]: { icon: '🌾', name: 'Grain elevator', label: 'Grain elevator', cap: 0, jobs: 35, flam: 1.5, poll: 0.3, note: 'A wooden tower that lifts prairie wheat out of rail cars and pours it into lake ships.', tip: '<b>Grain dealer:</b> "It has to touch both the rails and the water." It is also the tallest thing in the ward, and it is made of pine.' },
   [T.GAS]: { icon: '🔥', name: 'Gas works', label: 'Gas works', cap: 0, jobs: 40, flam: 1.2, poll: 1.3, note: 'Coal is baked here to make gas for the city\'s street lamps. The smell reaches for blocks.', tip: '<b>Gas company:</b> "Everyone wants gaslight." <b>Everyone:</b> "Not next to my house."' },
   [T.STPAT]: { icon: '⛪', name: "St. Patrick's Church", label: "St. Patrick's", cap: 0, jobs: 3, flam: 0.3, poll: 0, r: 6, note: 'Built by Irish immigrants in the 1850s. It is still standing today, the oldest public building in Chicago.', tip: '<b>Father Dunne:</b> "Build it where the Irish families are. They paid for it a nickel at a time."' },
+  [T.BEERG]: { icon: '🍺', name: 'Beer garden', cap: 0, jobs: 6, flam: 0.6, poll: 0, r: 4, fun: 5, note: 'Long tables under the trees, a brass band, and whole families out together on a Sunday afternoon.', tip: 'Families like one close by. Temperance reformers do not like it anywhere.' },
+  [T.THEATER]: { icon: '🎭', name: 'Vaudeville theater', cap: 0, jobs: 10, flam: 0.9, poll: 0, r: 5, fun: 5, note: 'Comics, singers, acrobats and trained dogs, eight acts for ten cents. Many acts joke about the very immigrant groups sitting in the seats.', tip: 'Wants a busy street and a streetcar stop.' },
+  [T.BALL]: { icon: '⚾', name: 'Ballpark', label: 'Ballpark', cap: 0, jobs: 30, flam: 0.7, poll: 0, r: 8, fun: 6, note: 'A wooden grandstand and bleachers. Irish, German and Bohemian workers sit together and cheer for the same team.', tip: 'It needs a big crowd within reach, and a streetcar helps.' },
   [T.RUBBLE]: { name: 'Burned ruins', cap: 0, jobs: 0, flam: 0, poll: 0, note: 'Ashes, and a chimney.' },
   [T.FIRE]: { icon: '🚒', name: 'Fire station', cap: 0, jobs: 8, flam: 0.2, poll: 0, r: 6, note: 'A steam engine, horses, and a watchtower.', tip: '<b>Fire marshal:</b> "I can only save what I can reach. What do you most want to keep?"' },
   [T.POLICE]: { icon: '👮', name: 'Police station', cap: 0, jobs: 8, flam: 0.2, poll: 0, r: 6, note: 'Keeps order. Whose order is another question.', tip: 'What, or who, should it be close to?' },
@@ -93,7 +97,7 @@ export const ROUNDS = [
     scene: 'To make room for the pipes, crews are jacking whole buildings up out of the mud with thousands of screws. In a few years they will raise a brick hotel while the guests stay inside eating dinner.' },
   { year: 1865, name: 'Boom Town', arrive: 130, mix: MID,
     story: 'The Civil War made Chicago rich. The Union Stock Yards open this year, factories are rising along the river, and more lumber passes through Chicago than any city on earth. Almost everything in your ward is built of pine.',
-    build: [n(T.FACTORY, 3), n(T.GAS, 1), n(T.LUMBER, 2), n(T.COTTAGE, 14), n(T.SHOP, 2), n(T.SALOON, 1)],
+    build: [n(T.FACTORY, 3), n(T.GAS, 1), n(T.LUMBER, 2), n(T.COTTAGE, 14), n(T.SHOP, 2), n(T.SALOON, 1), n(T.BEERG, 1)],
     ask: 'Factories bring jobs and smoke. How close to them did you put people\'s homes?',
     scene: 'The new stock yards can hold more than 100,000 animals. People say the packers use every part of the pig except the squeal.' },
   { year: 1871, name: 'The Great Fire', arrive: 160, mix: MID, fire: true,
@@ -118,12 +122,12 @@ export const ROUNDS = [
     scene: 'One branch of the river near the stock yards is so full of rotting waste that it bubbles. Chicagoans name it Bubbly Creek. Chickens are said to walk across it.' },
   { year: 1889, name: 'The Boss and Hull House', arrive: 700, mix: LATE,
     story: 'Alderman Johnny Powers, a saloon keeper, runs your ward. He finds jobs for his voters and sells city contracts to the highest bidder. This fall Jane Addams and Ellen Gates Starr move into the neighborhood to open a settlement house: a place where educated, well-off volunteers live among the poor as neighbors and offer whatever the neighborhood turns out to need.',
-    build: [n(T.HULL, 1), n(T.BOSS, 1), n(T.BTEN, 10), n(T.BATH, 1), n(T.PARK, 2), n(T.SALOON, 1), n(T.SCHOOL, 1)],
+    build: [n(T.HULL, 1), n(T.BOSS, 1), n(T.BTEN, 10), n(T.BATH, 1), n(T.PARK, 2), n(T.SALOON, 1), n(T.SCHOOL, 1), n(T.THEATER, 1)],
     ask: 'Powers was corrupt. Why did so many neighbors vote for him anyway? What could Hull House do that the city was not doing?',
     scene: 'For Hull House\'s first evening gathering, Ellen Starr reads a long English novel aloud, in Italian, to the neighbors. The neighbors are very polite about it.' },
   { year: 1893, name: 'White City, Gray City', arrive: 800, mix: LAST, econ: 0.65, epi: 'Typhoid',
     story: 'The World\'s Fair shows millions of visitors a perfect white city on the lakefront. Across town, typhoid from sewage-fouled water has killed thousands, banks are failing again, and jobless men sleep on the floors of City Hall. Soon electric trains will run on steel legs above the West Side.',
-    build: [n('el', 1), n(T.BTEN, 12), n(T.FACTORY, 3), n(T.HOSP, 1), n('sewer', 4)],
+    build: [n('el', 1), n(T.BTEN, 12), n(T.FACTORY, 3), n(T.HOSP, 1), n('sewer', 4), n(T.BALL, 1)],
     ask: 'The Fair proved Americans could build a clean, planned city. Why was your ward not built that way?',
     scene: 'The Fair\'s Ferris wheel is 264 feet tall. Each of its 36 cars holds 60 people. A ride costs fifty cents, the same as a ticket to the whole Fair.' },
   { year: 1900, name: 'A New Century', arrive: 500, mix: LAST,
@@ -186,6 +190,8 @@ export const CHARACTERS = {
   dunne: { name: 'Father Dunne', role: "Pastor of St. Patrick's", look: 'none', collar: true, color: '#aabc9c', real: true },
   addams: { name: 'Jane Addams', role: 'Founder of Hull House', look: 'bun', color: '#d8b4a4', real: true },
   powers: { name: 'Johnny Powers', role: 'Alderman', look: 'top', beard: true, color: '#a4bd94', real: true },
+  quinlan: { name: 'Mike Quinlan', role: 'Precinct captain', look: 'bowler', color: '#b8a48a' },
+  mvl: { name: 'George Cole', role: 'Municipal Voters\' League', look: 'top', color: '#9fb0b8', real: true },
   bridget: { name: 'Bridget Malone', role: 'Your neighbor', look: 'shawl', color: '#96c4a0' },
   rosa: { name: 'Rosa Rossi', role: 'Your neighbor', look: 'shawl', color: '#9fb4dc' },
 };
@@ -193,6 +199,9 @@ const a = (who, say, from = 0) => ({ who, say, from });
 // Advice for each thing on the build list. The game shows the first two voices who are in the ward by that round (from = round index).
 // They are written to disagree. The game never says who is right.
 export const ADVICE = {
+  [T.BEERG]: [a('quinlan', 'Put it where the Germans are. They will thank whoever let them have it.', 5), a('dunne', 'Better a beer garden with the children there than a saloon with the door shut.', 2)],
+  [T.THEATER]: [a('crane', 'Put it on the streetcar line. People will ride a long way for a show.', 5), a('addams', 'Our neighbors need something better to do at night than drink. A theater can be that, or it can be worse.', 8)],
+  [T.BALL]: [a('pike', 'Put it out of the way. A crowd that size makes trouble.'), a('quinlan', 'Put it where the voters can walk to it. The alderman will throw out the first ball.', 5)],
   [T.COTTAGE]: [a('pike', 'Build them next to the works. A man should hear the whistle from his bed.'), a('voss', 'Build them upwind, and near clean water.')],
   [T.SHOP]: [a('bridget', 'I will not carry flour a mile through the mud. Put it by the houses.', 1), a('crane', 'A shop wants customers. Put it where the people are.')],
   [T.CHURCH]: [a('dunne', 'Newcomers settle near their own church. Build it and they will come to it.', 2), a('whitlow', 'People will walk a long way to church. They would rather not.')],
@@ -258,3 +267,67 @@ export const PLACED = {
   [T.BOSS]: { id: 'powers', title: "Powers's Saloon", text: 'Johnny Powers will run this ward from behind a bar for almost forty years. He finds city jobs for his voters, posts their bail, pays for their funerals, and hands out turkeys at Christmas. He pays for it by selling the ward\'s streetcar and gas contracts to the highest bidder.' },
   [T.HULL]: { id: 'hullhouse', title: 'Hull House', text: 'Jane Addams and Ellen Gates Starr moved in to live as neighbors among the ward\'s immigrant families and offer whatever turned out to be needed. Within a few years that meant a kindergarten and a day nursery for working mothers, night classes in English and citizenship, a public bath, a coffee house with cheap hot meals, a gymnasium, children\'s clubs, an art gallery, a job bureau, and a boarding club for young working women.</p><p>The residents also went door to door. They mapped who lived on every block and what they earned, inspected sweatshops and garbage-choked alleys, and used what they found to win a child labor law, the city\'s first public playground, and the first juvenile court in the country.' },
 };
+
+// ---------- the machine: one offer a round from 1872 on. Taking it helps now; the bill comes later. ----------
+// gives: what the student is told. now: applied at once (jobs on the city payroll, happiness from favors, an extra build item, rounds it lasts).
+// cost: what it really costs, revealed later (cut: public works the money never reached; dirty: health lost to a crooked contract; rounds).
+export const DEALS = {
+  5: { who: 'quinlan', title: 'Coal and a job hauling rubble',
+    pitch: 'The Relief and Aid Society makes a widow prove she deserves a blanket. I don\'t ask questions. Every family on your blocks gets a load of coal, and their men get work hauling rubble for the city. All I ask is that they remember who helped them on election day.',
+    gives: 'About 60 men put on the city payroll, and coal for the winter.',
+    now: { jobs: 60, happy: 4, rounds: 2 }, cost: { cut: 1, why: 'the rubble contract was billed twice' },
+    took: 'Quinlan kept his word: 60 men hauled rubble for the city, and families had coal. Every one of them voted the way he asked.',
+    turned: 'You turned Quinlan down. Some families went without coal that winter.' },
+  6: { who: 'quinlan', title: 'Jobs on the city payroll',
+    pitch: 'The factories are on short time and the men are desperate. I can put a hundred of your men on the city payroll, sweeping streets and digging sewers. Come election day they vote the way I tell them. That\'s the deal.',
+    gives: '100 jobs on the city payroll while the factories are idle.',
+    now: { jobs: 100, happy: 3, rounds: 3 }, cost: { cut: 1, why: 'half the street budget went to men who never showed up for work' },
+    took: 'A hundred of your men are working for the city. Their pay comes from taxes; their jobs come from the precinct captain.',
+    turned: 'You turned Quinlan down. The city payroll went to another ward that voted the right way.' },
+  7: { who: 'quinlan', title: 'A streetcar line, sooner',
+    pitch: 'A streetcar company wants a fifty-year franchise on your street. The aldermen will vote it through if the company pays them. Take the deal and you get a second line right now. Turn it down and wait.',
+    gives: 'A second streetcar line this round.',
+    now: { line: 1 }, cost: { cut: 1, fare: true, why: 'the company paid the aldermen, and the city got almost nothing for a fifty-year franchise' },
+    took: 'The franchise passed. The company paid the aldermen, not the city. The cars are packed and the fare will not come down for fifty years.',
+    turned: 'You turned the franchise deal down. One streetcar line will have to do for now.' },
+  8: { who: 'powers', title: 'Turkeys, funerals and a garbage contract',
+    pitch: 'Every family in my ward gets a turkey at Christmas. I pay for the funerals when nobody else can. I get your boys out of jail and into city jobs. All I ask is your votes, and that nobody asks too many questions about who picks up the garbage.',
+    gives: '80 city jobs, turkeys at Christmas, and help with funerals and the police.',
+    now: { jobs: 80, happy: 6, rounds: 2 }, cost: { cut: 1, dirty: 5, rounds: 2, why: 'the garbage contract went to Powers\'s friend, and garbage piled up in the alleys' },
+    took: 'Powers delivered: turkeys at Christmas, city jobs, and he was at every funeral. The garbage contract went to his friend, and the alleys filled with garbage.',
+    turned: 'You told Powers no. He gave the turkeys to the next ward over, and your blocks lost their city jobs.' },
+  9: { who: 'powers', title: 'Bread and the El',
+    pitch: 'Hard times, and a hard winter coming. My men will hand out bread and coal, and I can put your men to work building the elevated railroad. Just keep voting for me and against those Hull House reformers.',
+    gives: '120 jobs building the El, and bread and coal through the winter.',
+    now: { jobs: 120, happy: 5, rounds: 1 }, cost: { cut: 1, why: 'the El company won its route by paying the aldermen' },
+    took: 'Your men built the El, and families ate through the depression winter. Powers was reelected.',
+    turned: 'You turned Powers down in the worst winter in twenty years. Churches and Hull House tried to fill the gap.' },
+  10: { who: 'mvl', title: 'Vote the boss out?', vote: true,
+    pitch: 'We are the Municipal Voters\' League. We publish the record of every alderman who sells the city\'s streets. Johnny Powers is the worst of the gray wolves. Hull House has already backed candidates against him twice. Will your ward vote him out?',
+    gives: 'Vote him out: honest contracts, but the city jobs he handed out end. Keep him: the jobs and favors keep coming.',
+    took: 'Your ward voted for Powers again. In real life the Nineteenth Ward did too. Powers beat the candidates Hull House backed in 1896 and 1898, and he stayed on the city council, except for one year, until 1927.',
+    turned: 'Your ward voted Powers out. In real life it never did. Powers beat the candidates Hull House backed in 1896 and 1898, and he stayed on the city council, except for one year, until 1927. Why did your ward choose differently?' },
+};
+
+// ---------- news between rounds ----------
+export const NEWS = [
+  { year: 1886, before: 8, id: 'haymarket', place: 'haymarket', title: 'The Haymarket Bomb',
+    text: 'In May 1886, workers across Chicago struck for an eight-hour day. On May 4, at a rally in Haymarket Square, a few blocks north of your ward, someone threw a bomb at the police. Police opened fire. Seven police officers and at least four workers died. Nobody ever proved who threw the bomb, but eight anarchists were convicted, most of them German immigrants, and four were hanged. Newspapers blamed foreigners and unions for the violence. In your German quarter, people are being watched.',
+    effect: { group: 2, happy: -8 } },
+];
+
+// ---------- evidence for the unit chart: who looked out for ordinary people this round? ----------
+export const EVIDENCE = {
+  0: 'Land speculators bought up the prairie and sold lots to settlers for many times what they paid.',
+  1: 'The state of Illinois built the canal, and businessmen built the railroad. Together they brought the jobs.',
+  2: 'After cholera, the city raised its streets out of the mud and laid Chicago\'s first sewers.',
+  3: 'Factory owners built along the river and hired thousands of workers. Their smoke settled on workers\' homes.',
+  4: 'After the fire, the Relief and Aid Society, run by wealthy businessmen, gave out food and shelter, but made families prove they deserved it.',
+  5: 'The city wanted to ban new wooden houses everywhere. Thousands of workers who could only afford wood marched on City Hall with torches, and the council backed down.',
+  6: 'Police and soldiers broke up the railroad strike in battles near the Halsted Street viaduct.',
+  7: 'Newcomers found rooms, jobs and loans through relatives and through societies made up of people from their home villages.',
+  8: 'Jane Addams and Ellen Gates Starr opened Hull House on Halsted Street, with a kindergarten, night classes and a public bath.',
+  9: 'When the depression of 1893 hit, churches, Hull House and neighbors fed the jobless through the winter.',
+  10: 'The Sanitary District reversed the Chicago River so the city\'s sewage would stop flowing into the lake it drank from.',
+};
+export const EVIDENCE_COLS = ['The rich', 'The government', 'Ordinary people'];

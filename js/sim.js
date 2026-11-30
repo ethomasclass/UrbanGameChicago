@@ -1,6 +1,6 @@
 // The Urban Game: Chicago. The rules. Students place what each round requires; this file works out what happens to the people.
 // No DOM or three.js here. The renderer watches sim.dirty.
-import { BW, BH, TW, TH, NB, NL, T, B, ROUNDS, FAMILIES } from './data.js';
+import { BW, BH, TW, TH, NB, NL, T, B, ROUNDS, FAMILIES, DEALS, NEWS } from './data.js';
 
 export const lotId = (bx, by, lx, ly) => ((by * BW + bx) << 4) | (ly << 2) | lx;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -42,7 +42,10 @@ export class Sim {
     this.burning = []; this.greatFire = false; this.done = {}; this.pol = { cable: false, hull: false, canal: false };
     this.stats = { burned: 0, gfBurned: 0, gfDead: 0, epiDead: 0, shanties: 0, rears: 0, arrived: 0, auto: 0 };
     this.hist = []; this.dirty = []; this.groundDirty = true; this.fam = {}; // family id -> the lot they live on
-    this.cov = {}; for (const k of ['fire', 'police', 'school', 'church', 'park', 'bath', 'hosp', 'hull', 'shop', 'saloon', 'transit', 'el']) this.cov[k] = new Uint8Array(NL);
+    // the machine: mods are temporary effects {from, to, jobs, happy, health, group}; debts are bills that come due as public works never built
+    this.mach = { mods: [], debts: [], cut: [], lastCut: [], log: [], fare: false };
+    this.evid = {}; // round (or round + 'm') -> which column of the evidence chart the student put it in
+    this.cov = {}; for (const k of ['fire', 'police', 'school', 'church', 'park', 'bath', 'hosp', 'hull', 'shop', 'saloon', 'transit', 'el', 'fun']) this.cov[k] = new Uint8Array(NL);
     this.cFire = this.cov.fire;
     this.bgPop = new Float32Array(NB * NG); this.bPop = new Float32Array(NB); this.groupPop = new Float32Array(NG);
     this.totPop = 0; this.cap = 0; this.crowd = 0; this.healthAvg = 0; this.happy = 0; this.emp = 1; this.smoke = 0;
@@ -55,6 +58,14 @@ export class Sim {
   startRound(r) {
     const R = ROUNDS[r]; this.round = r; this.year = R.year; this.econ = R.econ || 1; this.undoStack = [];
     this.todo = R.build.map(x => ({ k: x.k, n: x.n, left: x.n }));
+    // the bill for last round's deal: public works the money never reached
+    this.mach.lastCut = [];
+    const order = ['sewer', T.SCHOOL, T.HOSP, T.PARK, T.BATH, T.NEWTEN, T.FIRE, T.POLICE];
+    for (let q = 0; q < this.mach.debts.length; q++) {
+      const d = this.mach.debts[q], it = order.map(k => this.todo.find(t => t.k === k && t.n > 0)).find(Boolean); if (!it) continue;
+      it.n--; it.left--; this.mach.debts.splice(q--, 1); const c = { year: d.year, k: it.k, why: d.why, now: R.year }; this.mach.cut.push(c); this.mach.lastCut.push(c);
+    }
+    this.todo = this.todo.filter(t => t.n > 0);
     this.pol.cable = R.year >= 1882; this.pol.canal = R.year >= 1900;
     if (r >= 7) for (let i = 0; i < NL; i++) if (this.b[i] === T.RUBBLE) { this.b[i] = 0; this.touch(i); } // the last ruins are finally carted away
     if (R.fire && !this.done.barn) { // the O'Learys move in on DeKoven Street, wherever there is room
@@ -64,6 +75,22 @@ export class Sim {
     }
     this.metrics();
   }
+  // take or turn down this round's offer from the machine
+  deal(take) {
+    const r = this.round, D = DEALS[r]; if (!D || this.mach.log.some(l => l.r === r)) return;
+    this.mach.log.push({ r, year: ROUNDS[r].year, title: D.title, took: !!take, vote: !!D.vote });
+    if (D.vote) { this.mach.mods.push(take ? { from: r, to: r, jobs: 80, happy: 3 } : { from: r, to: r, health: 3, happy: -2 }); this.metrics(); return; }
+    if (!take) return;
+    const n = D.now || {}, c = D.cost || {};
+    if (n.jobs || n.happy) this.mach.mods.push({ from: r, to: r + (n.rounds || 1) - 1, jobs: n.jobs || 0, happy: n.happy || 0 });
+    if (n.line) this.todo.push({ k: 'line', n: n.line, left: n.line });
+    for (let q = 0; q < (c.cut || 0); q++) this.mach.debts.push({ year: ROUNDS[r].year, why: c.why });
+    if (c.dirty) this.mach.mods.push({ from: r, to: r + (c.rounds || 1) - 1, health: -c.dirty });
+    if (c.fare) this.mach.fare = true;
+    this.metrics();
+  }
+  news(n) { if (this.done['news' + n.id]) return; this.done['news' + n.id] = 1; if (n.effect) this.mach.mods.push({ from: n.before, to: n.before, group: n.effect.group, happy: n.effect.happy }); }
+  mod(key, g) { let v = 0; for (const m of this.mach.mods) if (m.from <= this.round && this.round <= m.to && m[key] && (m.group == null || m.group === g)) v += m[key]; return v; }
   item(k) { return this.todo.find(t => t.k === k && t.left > 0); }
   left() { return this.todo.reduce((a, t) => a + t.left, 0); }
 
@@ -129,11 +156,11 @@ export class Sim {
   metrics() {
     const c = this.cov; for (const k in c) c[k].fill(0);
     const stamp = (arr, i, r, add) => { const cx = this.tx[i], cy = this.ty[i]; for (let j = 0; j < NL; j++) { const dx = this.tx[j] - cx, dy = this.ty[j] - cy; if (dx * dx + dy * dy <= r * r) arr[j] = add ? Math.min(9, arr[j] + 1) : 1; } };
-    const which = { [T.FIRE]: c.fire, [T.POLICE]: c.police, [T.SCHOOL]: c.school, [T.CHURCH]: c.church, [T.PARK]: c.park, [T.BATH]: c.bath, [T.HOSP]: c.hosp, [T.HULL]: c.hull, [T.SHOP]: c.shop, [T.SALOON]: c.saloon, [T.MARKET]: c.shop, [T.BOSS]: c.saloon, [T.STPAT]: c.church };
+    const which = { [T.FIRE]: c.fire, [T.POLICE]: c.police, [T.SCHOOL]: c.school, [T.CHURCH]: c.church, [T.PARK]: c.park, [T.BATH]: c.bath, [T.HOSP]: c.hosp, [T.HULL]: c.hull, [T.SHOP]: c.shop, [T.SALOON]: c.saloon, [T.MARKET]: c.shop, [T.BOSS]: c.saloon, [T.STPAT]: c.church, [T.BEERG]: c.fun, [T.THEATER]: c.fun, [T.BALL]: c.fun };
     this.poll.fill(0); const work = []; let jobs = 0, cap = 0;
     for (let i = 0; i < NL; i++) {
       const b = this.b[i]; if (!b) continue; const d = B[b];
-      if (which[b]) stamp(which[b], i, d.r, b === T.PARK);
+      if (which[b]) stamp(which[b], i, d.r, b === T.PARK || !!d.fun);
       if (d.jobs) { jobs += d.jobs * (b >= 20 && b < 30 ? this.econ : 1); if (d.jobs >= 20) work.push(i); }
       if (d.poll && !this.burn[i]) { const cx = this.tx[i] + 1, cy = this.ty[i] - 1, R = 6; for (let j = 0; j < NL; j++) { const q = Math.hypot(this.tx[j] - cx, this.ty[j] - cy); if (q < R) this.poll[j] = Math.min(3, this.poll[j] + d.poll * this.econ * (1 - q / R)); } }
       if (isHome(b)) cap += d.cap;
@@ -149,22 +176,23 @@ export class Sim {
       if (!reach) for (const w of work) if (Math.hypot(this.tx[w] - this.tx[i], this.ty[w] - this.ty[i]) <= 8) { reach = 1; break; }
       this.jobLot[i] = reach; if (reach) reachW += this.pop[i] * .4;
     }
+    jobs += this.mod('jobs'); this.jobs = jobs; // city payroll jobs from the machine
     let fill = reachW > 0 ? Math.min(1, jobs / reachW) : 0;
     if (!work.length && this.round < 1) { fill = 1; for (let i = 0; i < NL; i++) if (this.pop[i] > 0) this.jobLot[i] = 1; } // the first settlers farm and trade for themselves
     let hs = 0, ps = 0, ss = 0, emp = 0; this.groupPop.fill(0); this.bgPop.fill(0); this.bPop.fill(0);
     for (let i = 0; i < NL; i++) {
       const p = this.pop[i]; if (p <= 0) { this.health[i] = 0; this.happyLot[i] = 0; continue; }
       const b = this.b[i], sw = this.sewer[this.blk[i]], jf = this.jobLot[i] * fill; this.jobLot[i] = jf;
-      let h = 88 - crowd * 16 - this.poll[i] * 13 - (sw ? 0 : 8 + 10 * dens) + (c.hosp[i] ? 6 : 0) + (c.bath[i] ? 4 : 0) + (c.hull[i] ? 4 : 0) + (c.park[i] ? 3 : 0) + (this.pol.canal ? 4 : 0);
+      let h = 88 - crowd * 16 - this.poll[i] * 13 - (sw ? 0 : 8 + 10 * dens) + (c.hosp[i] ? 6 : 0) + (c.bath[i] ? 4 : 0) + (c.hull[i] ? 4 : 0) + (c.park[i] ? 3 : 0) + (this.pol.canal ? 4 : 0) + this.mod('health');
       if (b === T.SHANTY) h -= 12; else if (b === T.WTEN || b === T.BTEN) h -= 4; else if (b === T.NEWTEN) h += 6;
-      let y = 58 - crowd * 12 - this.poll[i] * 9 + (c.church[i] ? 6 : 0) + (c.school[i] ? 6 : 0) + (c.shop[i] ? 4 : 0) + Math.min(2, c.park[i]) * 4 + (c.saloon[i] ? 2 : 0) + (c.transit[i] ? 5 : 0) - (c.el[i] ? 7 : 0) + (c.hull[i] ? 6 : 0) + (c.fire[i] ? 2 : 0) + (c.police[i] ? 2 : 0) - (sw ? 0 : 4) + jf * 10 - (1 - jf) * 16 - (this.econ < 1 ? 5 : 0);
+      let y = 58 - crowd * 12 - this.poll[i] * 9 + (c.church[i] ? 6 : 0) + (c.school[i] ? 6 : 0) + (c.shop[i] ? 4 : 0) + Math.min(2, c.park[i]) * 4 + (c.saloon[i] ? 2 : 0) + (c.transit[i] ? (this.mach.fare ? 2 : 5) : 0) - (c.el[i] ? 7 : 0) + Math.min(2, c.fun[i]) * 4 + this.mod('happy', this.g[i]) + (c.hull[i] ? 6 : 0) + (c.fire[i] ? 2 : 0) + (c.police[i] ? 2 : 0) - (sw ? 0 : 4) + jf * 10 - (1 - jf) * 16 - (this.econ < 1 ? 5 : 0);
       if (b === T.SHANTY) y -= 12; else if (b === T.NEWTEN) y += 5;
       this.health[i] = h = clamp(h, 5, 98); this.happyLot[i] = y = clamp(y, 0, 100);
       hs += h * p; ps += y * p; ss += this.poll[i] * p; emp += jf * p;
       this.groupPop[this.g[i]] += p; this.bgPop[this.blk[i] * NG + this.g[i]] += p; this.bPop[this.blk[i]] += p;
     }
     const ok = P > 0 && cap > 0;
-    this.totPop = P; this.jobs = jobs;
+    this.totPop = P;
     this.healthAvg = ok ? hs / P : 0; this.happy = ok ? ps / P : 0; this.emp = ok ? emp / P : 0; this.smoke = ok ? clamp(ss / P * 40, 0, 100) : 0;
   }
 
@@ -204,6 +232,19 @@ export class Sim {
     if (R.epi) { say(`${R.epi} killed about ${Math.round(epi)} of your people. ${Math.round(epiNo)} of them lived on blocks without sewers.`, true); this.stats.epiDead += epi; }
     if (smoky > 2) say(`Factory and coal smoke hangs over ${smoky} of your ${homes} homes.`, true, 1);
     if (this.emp < .9) say(far > 2 && this.econ >= 1 ? `Only ${Math.round(this.emp * 100)}% of workers have jobs. ${far} homes are too far from any workplace to walk.` : `Only ${Math.round(this.emp * 100)}% of workers have jobs${this.econ < 1 ? ' while the factories run short shifts' : ''}.`, true);
+    // the streetcar lets families with steady wages move out; newcomers rent the homes they leave
+    if (this.lines.length) {
+      let fams = 0; const from = new Set();
+      for (let i = 0; i < NL; i++) {
+        const b = this.b[i], g = this.g[i];
+        if (!this.cov.transit[i] || !(b === T.BRICK || b === T.COTTAGE) || g > 2 || this.pop[i] <= 0 || this.jobLot[i] < .5 || this.rnd() > .35) continue;
+        const ng = this.pickGroup(i); if (ng === g) continue;
+        fams += Math.max(1, Math.round(this.pop[i] / 5)); from.add(g); this.g[i] = ng; this.touch(i);
+      }
+      if (fams) { this.stats.left = (this.stats.left || 0) + fams; this.metrics();
+        say(`${fams} ${[...from].map(g => ['American-born', 'Irish', 'German'][g]).join(' and ')} families with steady wages rode the streetcar out to newer neighborhoods at the edge of the city. Newcomers rented the homes they left behind.`, false, 2); }
+    }
+    { const L = this.mach.log.find(l => l.r === this.round), D = DEALS[this.round]; if (L && D) say(L.took ? D.took : D.turned, false, 3); }
     if (this.pol.hull && this.round >= 8) { // what Hull House is doing for the homes it can reach
       let n = 0; for (let i = 0; i < NL; i++) if (this.pop[i] > 0 && this.cov.hull[i]) n++;
       say(`Hull House is within walking distance of ${n} of your ${homes} homes. ` + ['Their small children are in its kindergarten and day nursery while the parents work, and the adults learn English there at night.', 'Its residents have just helped win a state law keeping children under fourteen out of factories, and they are opening the city\'s first public playground.', 'Its residents have pushed the city into building public baths and the first juvenile court in the country.'][this.round - 8]);
@@ -268,11 +309,12 @@ export class Sim {
   where(i) { const k = this.blk[i]; return ['Halsted', 'Desplaines', 'Jefferson', 'Clinton', 'Canal'][k % BW] + ' near ' + ['Van Buren', 'Harrison', 'Polk', 'Taylor'][(k / BW) | 0]; }
 
   save() {
-    const o = {}; for (const k of ['rs', 'round', 'year', 'P', 'deaths', 'lines', 'stats', 'hist', 'done', 'pol', 'barn', 'fam']) o[k] = this[k];
+    const o = {}; for (const k of ['rs', 'round', 'year', 'P', 'deaths', 'lines', 'stats', 'hist', 'done', 'pol', 'barn', 'fam', 'mach', 'evid']) o[k] = this[k];
     for (const k of ['b', 'g', 'lock', 'sewer']) o[k] = Array.from(this[k]); return o;
   }
   load(o) {
     for (const k of ['rs', 'round', 'year', 'P', 'deaths', 'lines', 'stats', 'hist', 'done', 'pol', 'barn', 'fam']) this[k] = o[k];
+    if (o.mach) this.mach = o.mach; if (o.evid) this.evid = o.evid;
     for (const k of ['b', 'g', 'lock', 'sewer']) this[k].set(o[k]);
     this.dirty = []; this.groundDirty = true; this.linesDirty = true; this.metrics();
   }

@@ -145,6 +145,20 @@ const MODELS = {
   [T.ELEV]: g => g.box(0, 0, 0, .82, 1.5, .7, '#b89a6a', [0, 0, 1]).box(0, 1.5, 0, .86, .04, .74, '#6a5d4c').box(0, 1.54, 0, .3, .5, .7, '#a88a5c', [1, 3, 1]).roof(0, 2.04, 0, .36, .16, .76, '#5a5148', 'z').box(.48, 0, .1, .1, 1.3, .1, '#8a7452').box(.48, 1.3, .1, .16, .08, .3, '#6a5d4c').box(-.3, 0, .38, .2, .3, .1, '#8a7452').box(0, .5, .355, .5, .12, .01, '#f1ece0'),
   [T.GAS]: g => { g.box(0, 0, 0, 1, .015, 1, '#6c665c').box(-.12, .015, -.1, .56, .46, .56, '#6b4038').box(-.12, .475, -.1, .5, .05, .5, '#7a4a40').box(-.12, .525, -.1, .3, .04, .3, '#8a5a50'); for (const [x, z] of [[-.42, -.4], [.18, -.4], [-.42, .2], [.18, .2]]) g.box(x, .015, z, .04, .78, .04, '#2e2b2a'); g.box(-.12, .78, -.4, .64, .03, .04, '#2e2b2a').box(-.12, .78, .2, .64, .03, .04, '#2e2b2a').box(-.42, .78, -.1, .04, .03, .64, '#2e2b2a').box(.18, .78, -.1, .04, .03, .64, '#2e2b2a'); return g.box(.34, .015, .28, .26, .3, .36, '#a8674f', [1, 1, 1]).roof(.34, .315, .28, .3, .1, .4, '#4c4a4a', 'z').box(.4, .015, .1, .09, 1.1, .09, '#7a5648').box(.1, .015, .38, .16, .1, .16, '#1f1c1a'); },
   [T.STPAT]: g => g.box(0, 0, -.1, .5, .6, .72, '#d9c9a0', [1, 4, 1]).roof(0, .6, -.1, .56, .3, .76, '#4a4a52', 'z').box(-.2, 0, .34, .2, 1.0, .2, '#d9c9a0', [1, 1, 4]).box(.2, 0, .34, .2, 1.0, .2, '#d9c9a0', [1, 1, 4]).box(0, 0, .34, .2, .7, .16, '#d9c9a0').box(0, .1, .425, .12, .3, .01, '#5a3a2a').box(-.2, 1.0, .34, .16, .22, .16, '#3f6a5a').box(-.2, 1.22, .34, .1, .22, .1, '#3f6a5a').box(-.2, 1.44, .34, .04, .3, .04, '#3f6a5a').box(.2, 1.0, .34, .22, .1, .22, '#3f6a5a').box(.2, 1.1, .34, .16, .16, .16, '#3f6a5a').box(.2, 1.26, .34, .1, .12, .1, '#3f6a5a').box(.2, 1.38, .34, .02, .12, .02, '#e8d48a'),
+  // beer garden: tables under trees, a bandstand, a lattice fence and a small hall
+  [T.BEERG]: g => { g.box(0, 0, 0, 1, .02, 1, '#7a9a52').box(-.28, .02, -.3, .4, .32, .3, '#c9b48a', [2, 1, 1]).roof(-.28, .34, -.3, .44, .14, .34, '#6a3a2e', 'x').box(.24, .02, -.24, .26, .03, .26, '#d9cfb8').box(.24, .05, -.24, .02, .2, .02, '#5a4632').roof(.24, .25, -.24, .3, .1, .3, '#a84238', 'z');
+    for (const [x, z] of [[-.3, .12], [-.3, .32], [0, .12], [0, .32], [.3, .14], [.3, .34]]) g.box(x, .02, z, .2, .05, .07, '#8a6a42').box(x, .02, z - .07, .2, .03, .03, '#6b4a2f').box(x, .02, z + .07, .2, .03, .03, '#6b4a2f');
+    for (let q = 0; q < 9; q++) g.box(-.45 + q * .1125, .02, .48, .03, .12, .03, '#d9cfb8'); g.box(0, .1, .48, .95, .015, .015, '#d9cfb8');
+    return g.tree(-.4, .05, 1.1).tree(.42, .02).tree(.12, .25, .9); },
+  // vaudeville theater: brick front, a big marquee with lamps, posters, a tall sign
+  [T.THEATER]: g => g.box(0, 0, -.04, .84, .7, .84, '#a35a42', [3, 3, 2]).box(0, .7, -.04, .88, .06, .88, '#3a3430').box(0, 0, .39, .62, .28, .03, '#2a1e16').box(0, .3, .48, .78, .06, .2, '#e8c25a').box(0, .36, .48, .74, .02, .18, '#c0302a')
+    .box(-.3, .3, .58, .03, .03, .02, '#fff4c0').box(-.15, .3, .58, .03, .03, .02, '#fff4c0').box(0, .3, .58, .03, .03, .02, '#fff4c0').box(.15, .3, .58, .03, .03, .02, '#fff4c0').box(.3, .3, .58, .03, .03, .02, '#fff4c0')
+    .box(-.36, .04, .42, .12, .18, .01, '#e9e2d0').box(.36, .04, .42, .12, .18, .01, '#d9a24a').box(.43, .3, .3, .04, .62, .14, '#e8c25a').box(.45, .3, .3, .01, .58, .1, '#a84238'),
+  // ballpark: a diamond on the grass, a wooden grandstand behind home plate, bleachers along the lines
+  [T.BALL]: g => { g.box(0, 0, 0, 1, .02, 1, '#5e9a48').box(.08, .02, .08, .4, .006, .4, '#c9a86a').box(.08, .026, .08, .3, .006, .3, '#5e9a48').box(.08, .03, .08, .06, .01, .06, '#c9a86a');
+    g.box(-.3, .02, -.3, .36, .2, .12, '#8a6a42').box(-.3, .22, -.3, .38, .03, .16, '#5a4a3a').box(-.38, .02, -.18, .12, .16, .3, '#8a6a42').roof(-.38, .18, -.18, .14, .06, .32, '#5a4a3a', 'z');
+    g.box(.2, .02, -.44, .5, .1, .08, '#a08a62').box(-.44, .02, .2, .08, .1, .5, '#a08a62');
+    for (const x of [-.45, -.15, .15, .45]) g.box(x, .02, .48, .02, .14, .02, '#d9cfb8'); return g.box(.12, .2, .48, .7, .02, .01, '#d9cfb8').box(.4, .02, .4, .02, .3, .02, '#ddd').box(.44, .28, .4, .08, .05, .01, '#2f5a7a'); },
   [T.BARN]: g => g.box(0, 0, 0, .42, .3, .52, '#8a5a3a').roof(0, .3, 0, .48, .2, .56, '#4a3a30', 'z').box(.3, 0, .2, .16, .1, .16, '#d9c070').box(-.34, 0, -.1, .02, .12, .7, '#7b6a54'),
 };
 const TINTS = {
@@ -160,7 +174,7 @@ const STACKS = { [T.GAS]: [.4, 1.14, .1, 5, 1.2], [T.ELEV]: [.48, 1.4, .1, 1, .6
 
 const HOME = new Set([T.SHANTY, T.COTTAGE, T.REAR, T.WTEN, T.BRICK, T.BTEN, T.NEWTEN, T.MANSION, T.RUBBLE, T.BARN]);
 const SAME = { [T.MARKET]: T.SHOP, [T.BOSS]: T.SALOON, [T.STPAT]: T.CHURCH }; // the sim counts these together
-const HGT = { [T.SHANTY]: .2, [T.COTTAGE]: .45, [T.REAR]: .5, [T.WTEN]: .9, [T.BRICK]: .6, [T.BTEN]: 1.2, [T.NEWTEN]: 1.05, [T.SHOP]: .5, [T.SALOON]: .55, [T.MARKET]: .2, [T.BOSS]: .7, [T.WORKSHOP]: .45, [T.FACTORY]: .75, [T.LUMBER]: .28, [T.SWEAT]: 1.35, [T.ELEV]: 1.7, [T.GAS]: .6, [T.RUBBLE]: .08, [T.FIRE]: .6, [T.POLICE]: .55, [T.SCHOOL]: .8, [T.CHURCH]: .7, [T.STPAT]: .9, [T.PARK]: .12, [T.BATH]: .45, [T.HOSP]: .85, [T.HULL]: .6, [T.DEPOT]: .6, [T.BARN]: .4 };
+const HGT = { [T.BEERG]: .4, [T.THEATER]: .8, [T.BALL]: .25, [T.SHANTY]: .2, [T.COTTAGE]: .45, [T.REAR]: .5, [T.WTEN]: .9, [T.BRICK]: .6, [T.BTEN]: 1.2, [T.NEWTEN]: 1.05, [T.SHOP]: .5, [T.SALOON]: .55, [T.MARKET]: .2, [T.BOSS]: .7, [T.WORKSHOP]: .45, [T.FACTORY]: .75, [T.LUMBER]: .28, [T.SWEAT]: 1.35, [T.ELEV]: 1.7, [T.GAS]: .6, [T.RUBBLE]: .08, [T.FIRE]: .6, [T.POLICE]: .55, [T.SCHOOL]: .8, [T.CHURCH]: .7, [T.STPAT]: .9, [T.PARK]: .12, [T.BATH]: .45, [T.HOSP]: .85, [T.HULL]: .6, [T.DEPOT]: .6, [T.BARN]: .4 };
 
 export const heat = (v, out = _c) => { v = clamp(v, 0, 1); if (v < .5) out.setRGB(.25 + v * 1.5, .64 + v * .24, .3 - v * .4, THREE.SRGBColorSpace); else out.setRGB(1 - (v - .5) * .3, .76 - (v - .5) * 1.1, .1 + (v - .5) * .1, THREE.SRGBColorSpace); return out; };
 
@@ -792,6 +806,7 @@ export class World {
   rotate(a, p = 0) { this.cam.yaw += a; this.cam.pitch = clamp(this.cam.pitch + p, .3, 1.45); }
   // point the camera at a skyline landmark by its label; returns false if it is not standing
   flyToLandmark(label) { const k = this.lms.find(m => m.L && m.name === label); if (!k || !k.m.visible) return false; const c = this.cam; c.tx = k.x - 6; c.tz = k.z + 4; c.td = 34 + k.top * 2.2; c.pitch = .5; return true; }
+  flyToPlace(id) { const P = { haymarket: [AX(-660), AZ(-150)] }[id]; if (!P) return false; const c = this.cam; c.tx = P[0]; c.tz = P[1] + 6; c.td = 26; c.pitch = .55; return true; }
   flyTo(i, d) { this.cam.tx = wx(this.sim.tx[i]); this.cam.tz = wz(this.sim.ty[i]); if (d) this.cam.td = d; }
   enterStreet(x, z) { const tx = clamp(Math.round((x + HX - .5) / 5) * 5, 0, TW - 1); this.street = { x: wx(tx), z: clamp(z, -HZ + 1, HZ - 1), yaw: Math.PI, pitch: .05 }; this.camera.fov = 68; this.camera.near = .03; this.resize(); }
   exitStreet() { this.street = null; this.camera.fov = 38; this.camera.near = .5; this.resize(); }
