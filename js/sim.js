@@ -202,7 +202,7 @@ export class Sim {
     const say = (t, bad, pri = 2) => out.push({ t, bad: !!bad, pri });
     this.P += R.arrive; this.stats.arrived += R.arrive; this.metrics();
     say(`${fmt(R.arrive)} newcomers moved in. Your ward now holds ${fmt(this.P)} people.`);
-    if (R.fire) say(`The Great Fire destroyed ${this.stats.gfBurned} of your buildings, ${this.stats.gfHomes} of them homes${this.stats.gfDead >= 1 ? `, and killed about ${Math.round(this.stats.gfDead)} of your people` : ''}. The burned-out families crowd in with their neighbors. Across Chicago about 300 died and 100,000 lost their homes.`, true);
+    if (R.fire) say(`The Great Fire destroyed ${this.stats.gfBurned} of your buildings, ${this.stats.gfHomes} of them homes${this.stats.gfDead >= 1 ? `, and killed about ${Math.round(this.stats.gfDead)} of your people` : ''}. The burned-out families crowd in with their neighbors. Across Chicago about 300 died and 100,000 lost their homes.`, true, 3);
     // too many people, too few rooms: landlords and squatters fill the gap
     let rears = 0, shanties = 0;
     if (this.crowd > 1.3) {
@@ -229,7 +229,7 @@ export class Sim {
       dead += p * (12 + (100 - this.health[i]) * .42) / 1000 * span;
       if (R.epi) { const e = p * (sw ? .008 : .07); epi += e; if (!sw) epiNo += e; }
     }
-    if (R.epi) { say(`${R.epi} killed about ${Math.round(epi)} of your people. ${Math.round(epiNo)} of them lived on blocks without sewers.`, true); this.stats.epiDead += epi; }
+    if (R.epi) { say(`${R.epi} killed about ${Math.round(epi)} of your people. ${Math.round(epiNo)} of them lived on blocks without sewers.`, true, 3); this.stats.epiDead += epi; }
     if (smoky > 2) say(`Factory and coal smoke hangs over ${smoky} of your ${homes} homes.`, true, 1);
     if (this.emp < .9) say(far > 2 && this.econ >= 1 ? `Only ${Math.round(this.emp * 100)}% of workers have jobs. ${far} homes are too far from any workplace to walk.` : `Only ${Math.round(this.emp * 100)}% of workers have jobs${this.econ < 1 ? ' while the factories run short shifts' : ''}.`, true);
     // the streetcar lets families with steady wages move out; newcomers rent the homes they leave
@@ -242,7 +242,7 @@ export class Sim {
         fams += Math.max(1, Math.round(this.pop[i] / 5)); from.add(g); this.g[i] = ng; this.touch(i);
       }
       if (fams) { this.stats.left = (this.stats.left || 0) + fams; this.metrics();
-        say(`${fams} ${[...from].map(g => ['American-born', 'Irish', 'German'][g]).join(' and ')} families with steady wages rode the streetcar out to newer neighborhoods at the edge of the city. Newcomers rented the homes they left behind.`, false, 2); }
+        say(`${fams} ${[...from].map(g => ['American-born', 'Irish', 'German'][g]).join(' and ')} families with steady wages rode the streetcar out to newer neighborhoods at the edge of the city. Newcomers rented the homes they left behind.`, false, 3); }
     }
     { const L = this.mach.log.find(l => l.r === this.round), D = DEALS[this.round]; if (L && D) say(L.took ? D.took : D.turned, false, 3); }
     if (this.pol.hull && this.round >= 8) { // what Hull House is doing for the homes it can reach
