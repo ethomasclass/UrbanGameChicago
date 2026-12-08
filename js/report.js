@@ -48,7 +48,7 @@ export function buildReport(root, s, G) {
     ${machine(s)}
     ${evidence(s)}
     <h2>The real Chicago</h2>
-    <div class="real">In 1837 Chicago had about 4,000 people. In 1870 it had 298,977. In 1900 it had 1,698,575. No large city on earth had ever grown that fast, and it grew faster than anyone could lay pipe, pave streets, or build decent housing. In 1895 the residents of Hull House mapped the blocks just east of their door, household by household, and counted people from eighteen nations living there. Your ward grew from ${fmt(h[0].pop)} people to ${fmt(last.pop)}.</div>
+    <div class="real">In 1837 Chicago had about 4,000 people. In 1870 it had 298,977. In 1900 it had 1,698,575. Few cities in history had ever grown that fast, and it grew faster than anyone could lay pipe, pave streets, or build decent housing. In 1895 the residents of Hull House mapped the blocks just east of their door, household by household, and counted people from eighteen nations living there. Your ward grew from ${fmt(h[0].pop)} people to ${fmt(last.pop)}.</div>
     ${G.photos.length ? `<h2>Your photographs</h2><div class="photos">${G.photos.map(p => `<figure style="margin:0"><img src="${p.src}"><figcaption style="font:12px system-ui">${p.cap}</figcaption></figure>`).join('')}</div>` : ''}
     <h2>Think it through</h2>
     ${qs.map(q => `<div class="q"><label>${q[1]}</label><textarea data-q="${q[0]}"></textarea></div>`).join('')}
