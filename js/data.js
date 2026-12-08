@@ -312,7 +312,7 @@ export const DEALS = {
 // ---------- news between rounds ----------
 export const NEWS = [
   { year: 1886, before: 8, id: 'haymarket', place: 'haymarket', title: 'The Haymarket Bomb',
-    text: 'In May 1886, workers across Chicago struck for an eight-hour day. On May 4, at a rally in Haymarket Square, a few blocks north of your ward, someone threw a bomb at the police. Police opened fire. Seven police officers and at least four workers died. Nobody ever proved who threw the bomb, but eight anarchists were convicted, most of them German immigrants, and four were hanged. Newspapers blamed foreigners and unions for the violence. In your German quarter, people are being watched.',
+    text: 'In May 1886, workers across Chicago struck for an eight-hour day. On May 4, at a rally in Haymarket Square, about a mile north of your ward, someone threw a bomb at the police. Police opened fire. Seven police officers and at least four workers died. Nobody ever proved who threw the bomb, but eight anarchists were convicted, most of them German immigrants, and four were hanged. Newspapers blamed foreigners and unions for the violence. In your German quarter, people are being watched.',
     effect: { group: 2, happy: -8 } },
 ];
 
